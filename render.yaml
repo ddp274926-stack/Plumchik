@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: my-plums-miniapp
+    env: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: ACTIVITY_CHAT
+        value: PlumsChatik
+      - key: REQUIRED_CHANNEL
+        value: PlumsNews

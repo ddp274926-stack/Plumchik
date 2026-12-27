@@ -1,0 +1,181 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ddp274926@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserDoc(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'username', 'plBalance', 'starsBalance', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'username', 'plBalance', 'starsBalance',
+          'chatTag', 'chatTagExpiresAt', 'stickerFreeExpiresAt',
+          'sponsorStars', 'isChatMember', 'profileNameTaskActive', 'profileBioTaskActive',
+          'role', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.username is string && data.username.size() >= 1 && data.username.size() <= 64
+        && data.plBalance is number && data.plBalance >= 0
+        && data.starsBalance is number && data.starsBalance >= 0
+        && data.role == 'user'
+        && (!('chatTag' in data) || (data.chatTag is string && data.chatTag.size() <= 16))
+        && (!('chatTagExpiresAt' in data) || data.chatTagExpiresAt is number)
+        && (!('stickerFreeExpiresAt' in data) || data.stickerFreeExpiresAt is number)
+        && (!('sponsorStars' in data) || (data.sponsorStars is number && data.sponsorStars >= 0))
+        && (!('isChatMember' in data) || data.isChatMember is bool)
+        && (!('profileNameTaskActive' in data) || data.profileNameTaskActive is bool)
+        && (!('profileBioTaskActive' in data) || data.profileBioTaskActive is bool);
+    }
+
+    function isValidGiveawayDoc(data) {
+      return data.keys().hasAll(['title', 'emoji', 'status', 'endsAt', 'ticketPricePl', 'participantsCount', 'ticketsCount', 'creatorUid', 'creatorName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'emoji', 'description', 'status', 'endsAt', 'ticketPricePl',
+          'participantsCount', 'ticketsCount', 'creatorUid', 'creatorName', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.emoji is string && data.emoji.size() >= 1 && data.emoji.size() <= 16
+        && (!('description' in data) || (data.description is string && data.description.size() <= 400))
+        && (data.status == 'active' || data.status == 'finished')
+        && data.endsAt is number
+        && data.ticketPricePl is number && data.ticketPricePl >= 1
+        && data.participantsCount is number && data.participantsCount >= 0
+        && data.ticketsCount is number && data.ticketsCount >= 0
+        && isValidId(data.creatorUid)
+        && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80;
+    }
+
+    function isValidTicketEntry(data, userId) {
+      return data.keys().hasAll(['uid', 'tickets', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'tickets', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.tickets is number && data.tickets >= 1;
+    }
+
+    function isValidTaskDoc(data) {
+      return data.keys().hasAll(['kind', 'title', 'titleEn', 'rewardPl', 'url', 'period', 'createdAt'])
+        && data.keys().hasOnly(['kind', 'title', 'titleEn', 'rewardPl', 'url', 'period', 'createdAt'])
+        && (data.kind == 'subscribe' || data.kind == 'visit')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 120
+        && data.rewardPl is number && data.rewardPl >= 1
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 200
+        && (data.period == 'once' || data.period == 'daily');
+    }
+
+    function isValidAdminDoc(data, userId) {
+      return data.keys().hasAll(['uid', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'createdAt'])
+        && data.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerifiedUser() && request.auth.uid == userId
+        && isValidUserDoc(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidUserDoc(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isVerifiedUser() && request.auth.uid == userId
+            && incoming().uid == existing().uid
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'username', 'plBalance', 'starsBalance',
+              'chatTag', 'chatTagExpiresAt', 'stickerFreeExpiresAt',
+              'sponsorStars', 'isChatMember', 'profileNameTaskActive', 'profileBioTaskActive',
+              'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /giveaways/{giveawayId} {
+      allow get: if isValidId(giveawayId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && resource.data.status in ['active', 'finished'];
+      allow create: if isValidId(giveawayId) && isVerifiedUser()
+        && isValidGiveawayDoc(incoming())
+        && incoming().creatorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(giveawayId) && isValidGiveawayDoc(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().creatorUid == existing().creatorUid
+        && (
+          isAdmin() ||
+          (isVerifiedUser() && existing().status == 'active'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['participantsCount', 'ticketsCount', 'updatedAt']))
+        );
+      allow delete: if isValidId(giveawayId) && isAdmin();
+
+      match /entries/{userId} {
+        allow get: if isValidId(giveawayId) && isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
+        allow list: if isValidId(giveawayId) && (isAdmin() || (isVerifiedUser() && resource.data.uid == request.auth.uid));
+        allow create: if isValidId(giveawayId) && isValidId(userId) && isVerifiedUser() && request.auth.uid == userId
+          && exists(/databases/$(database)/documents/giveaways/$(giveawayId))
+          && isValidTicketEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(giveawayId) && isValidId(userId) && isVerifiedUser() && request.auth.uid == userId
+          && isValidTicketEntry(incoming(), userId)
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['tickets', 'updatedAt']);
+        allow delete: if isValidId(giveawayId) && isValidId(userId) && isAdmin();
+      }
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isValidId(taskId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && resource.data.kind in ['subscribe', 'visit'];
+      allow create: if isValidId(taskId) && isAdmin()
+        && isValidTaskDoc(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(taskId) && isAdmin()
+        && isValidTaskDoc(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(taskId) && isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isAdmin() && isValidAdminDoc(incoming(), userId) && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}

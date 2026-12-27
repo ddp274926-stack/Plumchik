@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "UserDoc": {
+      "title": "UserDoc",
+      "description": "Authenticated My Plums user profile and progress",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "plBalance": { "type": "number" },
+        "starsBalance": { "type": "number" },
+        "chatTag": { "type": "string", "maxLength": 16 },
+        "chatTagExpiresAt": { "type": "number" },
+        "stickerFreeExpiresAt": { "type": "number" },
+        "sponsorStars": { "type": "number" },
+        "isChatMember": { "type": "boolean" },
+        "profileNameTaskActive": { "type": "boolean" },
+        "profileBioTaskActive": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["user"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "username", "plBalance", "starsBalance", "role", "createdAt", "updatedAt"]
+    },
+    "GiveawayDoc": {
+      "title": "GiveawayDoc",
+      "description": "NFT gift giveaway pool",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "description": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["active", "finished"] },
+        "endsAt": { "type": "number" },
+        "ticketPricePl": { "type": "number" },
+        "participantsCount": { "type": "number" },
+        "ticketsCount": { "type": "number" },
+        "creatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "emoji", "status", "endsAt", "ticketPricePl", "participantsCount", "ticketsCount", "creatorUid", "creatorName", "createdAt", "updatedAt"]
+    },
+    "TicketEntryDoc": {
+      "title": "TicketEntryDoc",
+      "description": "User ticket count in a giveaway",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tickets": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "tickets", "createdAt", "updatedAt"]
+    },
+    "TaskDoc": {
+      "title": "TaskDoc",
+      "description": "Community task rewarding PL",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["subscribe", "visit"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "rewardPl": { "type": "number" },
+        "url": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "period": { "type": "string", "enum": ["once", "daily"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "title", "titleEn", "rewardPl", "url", "period", "createdAt"]
+    },
+    "AdminDoc": {
+      "title": "AdminDoc",
+      "description": "Admin role assignment document",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserDoc" },
+      "description": "Private user profile and PL balances"
+    },
+    "/giveaways/{giveawayId}": {
+      "schema": { "$ref": "#/entities/GiveawayDoc" },
+      "description": "Active and finished community giveaways"
+    },
+    "/giveaways/{giveawayId}/entries/{userId}": {
+      "schema": { "$ref": "#/entities/TicketEntryDoc" },
+      "description": "Per-user ticket entries inside a giveaway"
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskDoc" },
+      "description": "Tasks configured by admins"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminDoc" },
+      "description": "Admin registry"
+    }
+  }
+}

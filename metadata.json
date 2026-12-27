@@ -1,0 +1,6 @@
+{
+  "name": "My Plums",
+  "description": "My Plums — Telegram Mini App для сообщества: чат-активность, теги, Sticker Free, розыгрыши NFT-подарков и поддержка проекта.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
