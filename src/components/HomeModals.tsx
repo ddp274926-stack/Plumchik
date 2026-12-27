@@ -426,6 +426,28 @@ export function HomeModals({
             </div>
           ))}
         </div>
+
+        {filteredActivity.length === 0 && (
+          <div className="py-8 px-4 flex flex-col items-center text-center">
+            <LottiePlayer load={() => import('../assets/lottie/leaderboard-hero.json')} size={72} />
+            <p className="text-[14px] font-bold text-white mt-2">
+              {lang === 'ru' ? 'Лидерборд сброшен — чистый лист' : 'Leaderboard reset — clean slate'}
+            </p>
+            <p className="text-[12px] text-white/50 max-w-[280px] mt-1 leading-relaxed">
+              {lang === 'ru'
+                ? 'Все очки и ранги обнулены. Общайтесь в чате @arena_2027 и выходите на первое место!'
+                : 'All points reset. Send useful messages in @arena_2027 to rank up!'}
+            </p>
+            <a
+              href="https://t.me/arena_2027"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3.5 h-8 px-4 rounded-xl bg-[#361115] border border-[#a8242e]/65 text-white text-[12px] font-bold flex items-center gap-1.5"
+            >
+              {lang === 'ru' ? 'В чат @arena_2027' : 'To @arena_2027'}
+            </a>
+          </div>
+        )}
       </BottomSheet>
 
       {/* 4. Холдеры PL */}
@@ -453,55 +475,77 @@ export function HomeModals({
           </button>
         </div>
 
-        <div className="mt-3.5 space-y-2">
-          {filteredHolders.map((h) => {
-            const isMe = h.id === user.id;
-            return (
-              <div
-                key={h.id}
-                className={`rounded-[16px] px-3 py-2.5 flex items-center justify-between gap-2.5 border ${
-                  isMe
-                    ? 'bg-[#2a1d10]/80 border-[#f5b83d]/45'
-                    : 'bg-[#1b1a20] border-white/[0.06]'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className={`w-5 text-[13px] font-extrabold tabular-nums text-center shrink-0 ${
-                      h.rank === 1
-                        ? 'text-[#f5b83d]'
-                        : h.rank === 2
-                          ? 'text-slate-300'
-                          : h.rank === 3
-                            ? 'text-orange-400'
-                            : 'text-white/45'
-                    }`}
-                  >
-                    {h.rank}
-                  </span>
-                  <div
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
-                    style={{ backgroundColor: h.avatarBg }}
-                  >
-                    {h.avatarText}
+        {holdersList.length === 0 && user.plBalance === 0 ? (
+          <div className="py-8 px-4 flex flex-col items-center text-center">
+            <LottiePlayer load={() => import('../assets/lottie/sponsors-hero.json')} size={72} />
+            <p className="text-[14px] font-bold text-white mt-2">
+              {lang === 'ru' ? 'Все балансы сброшены до 0 PL' : 'All balances reset to 0 PL'}
+            </p>
+            <p className="text-[12px] text-white/50 max-w-[280px] mt-1 leading-relaxed">
+              {lang === 'ru'
+                ? 'Новый сезон начат с чистого листа. Зарабатывайте PL активностью в чате @arena_2027!'
+                : 'New season started. Earn PL by chatting in @arena_2027!'}
+            </p>
+            <a
+              href="https://t.me/arena_2027"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3.5 h-8 px-4 rounded-xl bg-[#361115] border border-[#a8242e]/65 text-white text-[12px] font-bold flex items-center gap-1.5"
+            >
+              {lang === 'ru' ? 'В чат @arena_2027' : 'To @arena_2027'}
+            </a>
+          </div>
+        ) : (
+          <div className="mt-3.5 space-y-2">
+            {filteredHolders.map((h) => {
+              const isMe = h.id === user.id;
+              return (
+                <div
+                  key={h.id}
+                  className={`rounded-[16px] px-3 py-2.5 flex items-center justify-between gap-2.5 border ${
+                    isMe
+                      ? 'bg-[#2a1d10]/80 border-[#f5b83d]/45'
+                      : 'bg-[#1b1a20] border-white/[0.06]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`w-5 text-[13px] font-extrabold tabular-nums text-center shrink-0 ${
+                        h.rank === 1
+                          ? 'text-[#f5b83d]'
+                          : h.rank === 2
+                            ? 'text-slate-300'
+                            : h.rank === 3
+                              ? 'text-orange-400'
+                              : 'text-white/45'
+                      }`}
+                    >
+                      {h.rank}
+                    </span>
+                    <div
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
+                      style={{ backgroundColor: h.avatarBg }}
+                    >
+                      {h.avatarText}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-bold text-white truncate">
+                        {h.name} {isMe ? (lang === 'ru' ? '(Вы)' : '(You)') : ''}
+                      </p>
+                      <p className="text-[11.5px] text-white/45 truncate">@{h.username}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-[13.5px] font-bold text-white truncate">
-                      {h.name} {isMe ? (lang === 'ru' ? '(Вы)' : '(You)') : ''}
-                    </p>
-                    <p className="text-[11.5px] text-white/45 truncate">@{h.username}</p>
+                  <div className="flex items-center gap-1.5 tabular-nums shrink-0">
+                    <span className="text-[14px] font-extrabold text-[#fcd34d]">
+                      {h.plBalance.toLocaleString('ru-RU')}
+                    </span>
+                    <span className="text-[11px] font-bold text-white/50">PL</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 tabular-nums shrink-0">
-                  <span className="text-[14px] font-extrabold text-[#fcd34d]">
-                    {h.plBalance.toLocaleString('ru-RU')}
-                  </span>
-                  <span className="text-[11px] font-bold text-white/50">PL</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </BottomSheet>
 
       {/* 5. Мои розыгрыши (Screenshot 6) */}
@@ -828,7 +872,7 @@ export function HomeModals({
       {/* 8. Chat Notice Modal */}
       <BottomSheet open={modal === 'chatNotice'} onClose={onClose}>
         <div className="flex items-center justify-between">
-          <h3 className="text-[18px] font-extrabold text-white">@PlumsChatik</h3>
+          <h3 className="text-[18px] font-extrabold text-white">@arena_2027</h3>
           <button
             type="button"
             onClick={onClose}
@@ -839,26 +883,28 @@ export function HomeModals({
         </div>
         <p className="mt-2 text-[13.5px] text-white/65 leading-relaxed">
           {lang === 'ru'
-            ? 'Основной чат сообщества Plums. Общайтесь осмысленно, получайте PL ежедневно в 10:00 МСК и открывайте доступ ко всем розыгрышам.'
-            : 'Official Plums community chat. Chat meaningfully, earn PL daily, and unlock giveaway entry.'}
+            ? 'Основной чат сообщества arena_2027. Общайтесь осмысленно, получайте PL ежедневно и открывайте доступ ко всем розыгрышам.'
+            : 'Official community chat. Chat meaningfully, earn PL daily, and unlock giveaway entry.'}
         </p>
         <div className="mt-4 flex gap-2.5">
-          <button
-            type="button"
+          <a
+            href="https://t.me/arena_2027"
+            target="_blank"
+            rel="noreferrer"
             onClick={() => {
               onToggleJoinChat();
               onClose();
             }}
-            className="flex-1 h-11 rounded-xl bg-gradient-to-r from-[#dc2626] to-[#991b1b] text-white font-bold text-[14px] cursor-pointer"
+            className="flex-1 h-11 rounded-xl bg-gradient-to-r from-[#dc2626] to-[#991b1b] text-white font-bold text-[14px] flex items-center justify-center cursor-pointer"
           >
             {user.isChatMember
               ? lang === 'ru'
                 ? 'Вы в чате ✓'
                 : 'Joined ✓'
               : lang === 'ru'
-                ? 'Вступить в чат PLUMS'
-                : 'Join PLUMS Chat'}
-          </button>
+                ? 'Вступить в чат arena_2027'
+                : 'Join Chat'}
+          </a>
         </div>
       </BottomSheet>
     </>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, ExternalLink, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Check, Copy, ExternalLink, Gift, MessageCircle, ShieldCheck, Sparkles, Trophy, Users } from 'lucide-react';
 import type { InventoryGift, LedgerEntry, TaskItem, UserProfile } from '../types/plums';
 import { PlumCoinIcon } from './Icons';
 import { LottiePlayer } from './LottiePlayer';
@@ -14,6 +14,7 @@ interface MyPlumsTabProps {
   onClaimProfilePending: () => void;
   onClaimReferrals: () => void;
   onWithdrawGift: (giftId: number) => void;
+  onOpenGiveaways?: () => void;
   lang: 'ru' | 'en';
 }
 
@@ -29,6 +30,7 @@ export function MyPlumsTab({
   onClaimProfilePending,
   onClaimReferrals,
   onWithdrawGift,
+  onOpenGiveaways,
   lang,
 }: MyPlumsTabProps) {
   const [subTab, setSubTab] = useState<MyPlumsSubTab>('tasks');
@@ -147,7 +149,7 @@ export function MyPlumsTab({
             <div className="rounded-2xl bg-[#1b1921] border border-white/[0.06] p-3 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-[13px] font-bold text-white truncate">
-                  {lang === 'ru' ? 'Добавь @PlumsGame в имя' : 'Add @PlumsGame to name'}
+                  {lang === 'ru' ? 'Добавь @arena_2027 в имя' : 'Add @arena_2027 to name'}
                 </p>
                 <p className="text-[11.5px] text-white/50 mt-0.5">+11.52 PL / {lang === 'ru' ? 'день' : 'day'}</p>
               </div>
@@ -173,7 +175,7 @@ export function MyPlumsTab({
             <div className="rounded-2xl bg-[#1b1921] border border-white/[0.06] p-3 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-[13px] font-bold text-white truncate">
-                  {lang === 'ru' ? '«Веселись в @PlumsGame» в био' : '«Play in @PlumsGame» in bio'}
+                  {lang === 'ru' ? '«Веселись в @arena_2027» в био' : '«Have fun in @arena_2027» in bio'}
                 </p>
                 <p className="text-[11.5px] text-white/50 mt-0.5">+5.76 PL / {lang === 'ru' ? 'день' : 'day'}</p>
               </div>
@@ -272,18 +274,56 @@ export function MyPlumsTab({
       )}
 
       {subTab === 'inventory' && (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
+          {/* Inventory Top Status Header */}
+          <div className="rounded-[20px] bg-[#141319]/95 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-300">
+                <Gift className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[13px] font-bold text-white">
+                  {lang === 'ru' ? 'Инвентарь NFT' : 'NFT Inventory'}
+                </span>
+                <span className="ml-2 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/10 text-white/80 tabular-nums">
+                  {inventory.length} {lang === 'ru' ? 'шт.' : 'items'}
+                </span>
+              </div>
+            </div>
+
+            <a
+              href="https://t.me/arena_2027"
+              target="_blank"
+              rel="noreferrer"
+              className="h-7 px-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11.5px] font-bold text-white flex items-center gap-1 cursor-pointer transition-colors"
+            >
+              <MessageCircle className="w-3 h-3 text-[#f5b83d]" />
+              {lang === 'ru' ? 'Чат @arena_2027' : 'Chat @arena_2027'}
+            </a>
+          </div>
+
+          {/* Main Inventory Content */}
           {inventory.length === 0 ? (
-            <div className="rounded-[20px] bg-[#141319]/95 border border-white/[0.08] py-8 px-4 flex flex-col items-center text-center">
-              <LottiePlayer load={() => import('../assets/lottie/empty-pepe.json')} size={96} />
-              <p className="text-[14px] font-semibold text-white/70 mt-2">
+            <div className="rounded-[22px] bg-[#141319]/95 border border-white/[0.08] p-5 flex flex-col items-center text-center">
+              <LottiePlayer load={() => import('../assets/lottie/empty-pepe.json')} size={84} />
+              <p className="text-[14.5px] font-bold text-white mt-2">
                 {lang === 'ru' ? 'Инвентарь NFT пуст' : 'NFT inventory is empty'}
               </p>
-              <p className="text-[12px] text-white/45 mt-1">
+              <p className="text-[12px] text-white/50 max-w-[320px] mt-1 leading-relaxed">
                 {lang === 'ru'
-                  ? 'Отправьте подарок на @PlumsBank или выиграйте в розыгрышах'
-                  : 'Send a gift to @PlumsBank or win in giveaways'}
+                  ? 'У вас пока нет подарков. Выигрывайте Telegram NFT в розыгрышах чата @arena_2027 за накопленные PL!'
+                  : 'No gifts yet. Win Telegram NFT gifts in @arena_2027 community giveaways with earned PL!'}
               </p>
+              {onOpenGiveaways && (
+                <button
+                  type="button"
+                  onClick={onOpenGiveaways}
+                  className="mt-3.5 h-9 px-4 rounded-xl bg-gradient-to-r from-[#fcd34d] to-[#f59e0b] text-[#1a1103] text-[12.5px] font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  {lang === 'ru' ? 'Смотреть розыгрыши' : 'View Giveaways'}
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2.5">
@@ -315,6 +355,62 @@ export function MyPlumsTab({
               ))}
             </div>
           )}
+
+          {/* Explanatory Guide Card - Fills space and gives clear directions */}
+          <div className="rounded-[20px] bg-[#141319]/95 border border-white/[0.08] p-3.5 space-y-2.5">
+            <h4 className="text-[13px] font-bold text-white flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#f5b83d]" />
+              {lang === 'ru' ? 'Как работает инвентарь сообщества' : 'How the Community Inventory Works'}
+            </h4>
+            <div className="space-y-2 text-[12px] text-white/65 leading-relaxed">
+              <div className="flex items-start gap-2">
+                <span className="text-[#f5b83d] font-bold">1.</span>
+                <span>
+                  {lang === 'ru'
+                    ? 'Общайтесь в чате @arena_2027 и получайте PL за содержательные сообщения (до 25 PL в день).'
+                    : 'Chat in @arena_2027 to earn PL for meaningful messages (up to 25 PL/day).'}
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="text-[#f5b83d] font-bold">2.</span>
+                <span>
+                  {lang === 'ru'
+                    ? 'Покупайте билеты во вкладке «Розыгрыши» — победители определяются случайно.'
+                    : 'Buy tickets in Giveaways tab — winners are selected fairly by random draw.'}
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="text-[#f5b83d] font-bold">3.</span>
+                <span>
+                  {lang === 'ru'
+                    ? 'Выигрыши попадают в этот инвентарь и выводятся прямо в ваш аккаунт Telegram.'
+                    : 'Won items appear here and can be withdrawn directly to your Telegram profile.'}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-1 flex gap-2">
+              <a
+                href="https://t.me/arena_2027"
+                target="_blank"
+                rel="noreferrer"
+                className="flex-1 h-9 rounded-xl bg-[#361115] border border-[#a8242e]/65 text-white text-[12px] font-bold flex items-center justify-center gap-1.5 hover:bg-[#4b161c] transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-[#f5b83d]" />
+                {lang === 'ru' ? 'В чат @arena_2027' : 'Go to @arena_2027'}
+              </a>
+              {onOpenGiveaways && (
+                <button
+                  type="button"
+                  onClick={onOpenGiveaways}
+                  className="flex-1 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-white text-[12px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Trophy className="w-3.5 h-3.5 text-[#f5b83d]" />
+                  {lang === 'ru' ? 'Розыгрыши' : 'Giveaways'}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

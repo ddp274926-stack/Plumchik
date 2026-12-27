@@ -153,7 +153,7 @@ export function AdminPanel({
             <h2 className="text-[17px] font-extrabold text-white leading-tight">
               {lang === 'ru' ? 'Админ-панель' : 'Admin Panel'}
             </h2>
-            <p className="text-[11px] text-white/50">My Plums · @PlumsChatik</p>
+            <p className="text-[11px] text-white/50">My Plums · @arena_2027</p>
           </div>
         </div>
 
@@ -540,7 +540,7 @@ export function AdminPanel({
                         title,
                         titleEn: title,
                         rewardPl,
-                        url: 'https://t.me/PlumsChatik',
+                        url: 'https://t.me/arena_2027',
                         period: 'once',
                       });
                       addLog(`Добавлено задание «${title}» (+${rewardPl} PL)`);

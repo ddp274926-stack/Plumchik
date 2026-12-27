@@ -31,7 +31,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { AdminPanel } from './components/AdminPanel';
 import { BottomSheet } from './components/BottomSheet';
 
-const STORAGE_KEY = 'my_plums_state_v1';
+const STORAGE_KEY = 'my_plums_clean_slate_v2';
 
 interface StoredState {
   user: UserProfile;
@@ -43,15 +43,51 @@ interface StoredState {
 
 function loadState(): StoredState {
   try {
+    // Purge all legacy storage versions
+    const legacyKeys = [
+      'my_plums_state_v1',
+      'my_plums_state_v2',
+      'my_plums_state_v3',
+      'my_plums_state_v4',
+      'my_plums_arena_v1',
+    ];
+    legacyKeys.forEach((k) => localStorage.removeItem(k));
+
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('my_plums_state') || k.startsWith('my_plums_arena'))) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    } catch {
+      // Ignore key iteration errors
+    }
+
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<StoredState>;
       if (parsed.user && parsed.giveaways) {
+        // Sanitize: filter out legacy mock items
+        const cleanInventory = (parsed.inventory ?? []).filter(
+          (g) => !g.title.toLowerCase().includes('peach') && g.num !== 4511,
+        );
+        const cleanUser: UserProfile = {
+          ...INITIAL_USER,
+          ...parsed.user,
+          plBalance: Math.max(0, parsed.user.plBalance || 0),
+          starsBalance: Math.max(0, parsed.user.starsBalance || 0),
+          profilePendingPl: 0,
+          referralPendingPl: 0,
+        };
+
         return {
-          user: { ...INITIAL_USER, ...parsed.user },
+          user: cleanUser,
           giveaways: parsed.giveaways,
-          inventory: parsed.inventory ?? INITIAL_INVENTORY,
-          ledger: parsed.ledger ?? INITIAL_LEDGER,
+          inventory: cleanInventory,
+          ledger: parsed.ledger ?? [],
           lang: parsed.lang ?? 'ru',
         };
       }
@@ -62,8 +98,8 @@ function loadState(): StoredState {
   return {
     user: INITIAL_USER,
     giveaways: INITIAL_GIVEAWAYS,
-    inventory: INITIAL_INVENTORY,
-    ledger: INITIAL_LEDGER,
+    inventory: [],
+    ledger: [],
     lang: 'ru',
   };
 }
@@ -316,28 +352,28 @@ export default function App() {
   };
 
   const handleResetDemo = () => {
+    try {
+      localStorage.clear();
+    } catch {
+      // Ignore
+    }
     setUser(INITIAL_USER);
     setGiveaways(INITIAL_GIVEAWAYS);
     setInventory(INITIAL_INVENTORY);
     setLedger(INITIAL_LEDGER);
-    localStorage.removeItem(STORAGE_KEY);
-    notify(lang === 'ru' ? 'Состояние сброшено' : 'State reset');
+    notify(lang === 'ru' ? 'Кеш очищен, баланс сброшен (0 PL)' : 'Cache cleared, state reset');
   };
 
   return (
-    <div className="min-h-dvh w-full bg-[#050406] text-white flex justify-center">
+    <div className="min-h-screen w-full bg-[#08070b] text-white flex justify-center">
       {/* Mobile-first Telegram Mini App Viewport Container */}
-      <div className="relative w-full max-w-[460px] min-h-dvh flex flex-col bg-[#060507] md:border-x md:border-white/[0.06] overflow-x-hidden shadow-[0_0_80px_rgba(0,0,0,0.9)]">
-        {/* Cosmic Crimson Background + Subtle Planetary Horizon Arc */}
-        <div className="fixed inset-y-0 w-full max-w-[460px] pointer-events-none z-0 overflow-hidden">
-          <img
-            src={ASSETS.cosmosBg}
-            alt=""
-            className="w-full h-full object-cover object-bottom opacity-85"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-black/60" />
+      <div className="relative w-full max-w-[460px] min-h-screen flex flex-col bg-[#0b0a0f] md:border-x md:border-white/[0.06] overflow-x-hidden shadow-[0_0_80px_rgba(0,0,0,0.9)]">
+        {/* Authentic Plums Luxury Dark Backdrop (no downward curved planet distortion) */}
+        <div className="fixed inset-0 w-full max-w-[460px] mx-auto pointer-events-none z-0 overflow-hidden bg-[#0a090e]">
+          {/* Subtle top crimson/plum ambient glow */}
+          <div className="absolute top-0 inset-x-0 h-[420px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(220,38,38,0.18)_0%,transparent_75%)]" />
 
-          {/* Subtle glowing red eyes in the upper dark space (from Screenshots 3, 5, 7) */}
+          {/* Plums Brand Animated Twin Red Eyes */}
           <div className="absolute top-[78px] left-[27%] flex gap-1.5 animate-eyes opacity-70">
             <span className="w-2 h-1 rounded-full bg-red-600/80 shadow-[0_0_8px_#dc2626]" />
             <span className="w-2 h-1 rounded-full bg-red-600/80 shadow-[0_0_8px_#dc2626]" />
@@ -451,6 +487,7 @@ export default function App() {
                   onClaimProfilePending={handleClaimProfilePending}
                   onClaimReferrals={handleClaimReferrals}
                   onWithdrawGift={handleWithdrawGift}
+                  onOpenGiveaways={() => setActiveTab('giveaways')}
                   lang={lang}
                 />
               )}
@@ -460,7 +497,7 @@ export default function App() {
                   user={user}
                   onJoinChat={() => {
                     setUser((prev) => ({ ...prev, isChatMember: true }));
-                    notify(lang === 'ru' ? 'Вы вступили в чат @PlumsChatik!' : 'Joined @PlumsChatik!');
+                    notify(lang === 'ru' ? 'Вы вступили в чат @arena_2027!' : 'Joined @arena_2027!');
                   }}
                   onBuyTickets={handleBuyTickets}
                   onCreateGiveaway={handleCreateGiveaway}
@@ -554,7 +591,7 @@ export default function App() {
           onOpenMyPlums={() => setActiveTab('myplums')}
           onToggleJoinChat={() => {
             setUser((prev) => ({ ...prev, isChatMember: true }));
-            notify(lang === 'ru' ? 'Вы вступили в чат @PlumsChatik!' : 'Joined @PlumsChatik!');
+            notify(lang === 'ru' ? 'Вы вступили в чат @arena_2027!' : 'Joined @arena_2027!');
           }}
           lang={lang}
         />

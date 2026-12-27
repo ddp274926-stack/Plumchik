@@ -106,8 +106,8 @@ export function SettingsModal({
               </p>
               <p className="text-[11px] text-white/45 truncate">
                 {botStatus
-                  ? `@${botStatus.activityChat} · @${botStatus.requiredChannel}`
-                  : '@PlumsChatik · @PlumsNews'}
+                  ? `@${botStatus.activityChat}`
+                  : '@arena_2027'}
               </p>
             </div>
           </div>
@@ -147,8 +147,8 @@ export function SettingsModal({
         <div className="rounded-2xl bg-[#1b1a20] border border-white/[0.06] px-3.5 py-3 flex items-center justify-between">
           <span className="text-[13.5px] font-semibold text-white/85">
             {lang === 'ru'
-              ? `Обязательный чат · @${botStatus?.activityChat ?? 'PlumsChatik'}`
-              : `Required Chat · @${botStatus?.activityChat ?? 'PlumsChatik'}`}
+              ? `Обязательный чат · @${botStatus?.activityChat ?? 'arena_2027'}`
+              : `Required Chat · @${botStatus?.activityChat ?? 'arena_2027'}`}
           </span>
           <button
             type="button"
@@ -164,10 +164,10 @@ export function SettingsModal({
 
         <div className="rounded-2xl bg-[#1b1a20] border border-white/[0.06] px-3.5 py-3 flex items-center justify-between">
           <span className="text-[13.5px] font-semibold text-white/85">
-            {lang === 'ru' ? 'Поддержка · @PlumsSupport' : 'Support · @PlumsSupport'}
+            {lang === 'ru' ? 'Поддержка · @crowikc' : 'Support · @crowikc'}
           </span>
           <a
-            href="https://t.me/PlumsSupport"
+            href="https://t.me/crowikc"
             target="_blank"
             rel="noreferrer"
             className="text-[13px] font-bold text-[#f5b83d]"
@@ -182,10 +182,10 @@ export function SettingsModal({
             onResetDemo();
             onClose();
           }}
-          className="w-full h-11 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] flex items-center justify-center gap-2 text-[13px] font-semibold text-white/70 cursor-pointer"
+          className="w-full h-11 rounded-2xl bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/30 flex items-center justify-center gap-2 text-[13px] font-bold text-rose-300 cursor-pointer transition-colors"
         >
           <RotateCcw className="w-4 h-4" />
-          {lang === 'ru' ? 'Сбросить локальный прогресс' : 'Reset local progress'}
+          {lang === 'ru' ? 'Очистить кеш и сбросить (0 PL / 0 NFT)' : 'Clear cache & reset (0 PL / 0 NFT)'}
         </button>
       </div>
     </BottomSheet>

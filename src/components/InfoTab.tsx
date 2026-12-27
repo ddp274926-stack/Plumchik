@@ -110,7 +110,7 @@ export function InfoTab({ lang }: InfoTabProps) {
 
       {/* Footer Attribution */}
       <p className="pt-4 text-center text-[12px] text-white/35">
-        My Plums Community · @PlumsChatik
+        Community · @arena_2027
       </p>
 
       {/* Article Detail Sheet */}

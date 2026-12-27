@@ -84,8 +84,9 @@ function plumsForPoints(points: number): number {
 // Profile Passive Bonus Rules (ported from Plums profile/rules.ts)
 // ============================================================================
 const PROFILE_RULES = {
-  username: 'PlumsGame',
-  bioTexts: ['Веселись в @PlumsGame', 'Have fun in @PlumsGame'],
+  username: 'arena_2027',
+  fallbackUsername: 'PlumsGame',
+  bioTexts: ['Веселись в @arena_2027', 'Have fun in @arena_2027', 'Веселись в @PlumsGame', 'Have fun in @PlumsGame'],
   namePerDay: 11.52,
   bioPerDay: 5.76,
 };
@@ -232,8 +233,8 @@ async function main() {
   app.get('/api/bot/status', (_req, res) => {
     res.json({
       botConfigured: Boolean(process.env.BOT_TOKEN?.trim()),
-      activityChat: process.env.ACTIVITY_CHAT?.trim() || 'PlumsChatik',
-      requiredChannel: process.env.REQUIRED_CHANNEL?.trim() || 'PlumsNews',
+      activityChat: process.env.ACTIVITY_CHAT?.trim() || 'arena_2027',
+      requiredChannel: process.env.REQUIRED_CHANNEL?.trim() || 'arena_2027',
       profileRules: PROFILE_RULES,
       liveUsersCount: liveUserPoints.size,
     });
@@ -248,7 +249,9 @@ async function main() {
       verdict,
       plumsPreview: verdict.ok ? plumsForPoints(verdict.points) : 0,
       profileBonus: {
-        nameActive: containsPhrase(nameText, `@${PROFILE_RULES.username}`),
+        nameActive:
+          containsPhrase(nameText, `@${PROFILE_RULES.username}`) ||
+          containsPhrase(nameText, `@${PROFILE_RULES.fallbackUsername}`),
         bioActive: PROFILE_RULES.bioTexts.some((t) => containsPhrase(bioText, t)),
       },
     });
@@ -274,8 +277,17 @@ async function main() {
   const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(distDir);
 
   if (isProd) {
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      }),
+    );
     app.get('/{*splat}', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
